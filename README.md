@@ -4,7 +4,12 @@ Editorial single-page café experience and local-demo operations suite for **Kor
 
 ## What's Inside
 
-- **Visual Experience:** Intro walk-in zoom, lacquer-red hero with drifting canvas petals, six-item signature slider (`RATNAGIRI POUR`, `HOUSE ESPRESSO`, `ARAKU COLD BREW`, `PISTACHIO TART`, `COUNTRY LOAF`, `BURNT BASQUE`) with translucent espresso dry-brush sweep transitions, wheel/drag/keyboard/autoplay navigation, and editorial `"SIX POURS. / SIX RITUALS."` menu.
+- **Visual Experience:** Intro walk-in zoom, lacquer-red hero with drifting canvas petals, six-item signature slider (`RATNAGIRI POUR`, `HOUSE ESPRESSO`, `ARAKU COLD BREW`, `PISTACHIO TART`, `COUNTRY LOAF`, `BURNT BASQUE`) with translucent espresso dry-brush sweep transitions, wheel/drag/keyboard/autoplay navigation, fine SVG paper-grain overlay, and editorial `"SIX POURS. / SIX RITUALS."` menu.
+- **Specialty Roastery Discovery Features (`#lab` & Counter Bag):**
+  - Guided **Flavor Matchmaker** with 5-axis SVG sensory radar (`Acidity · Sweet · Body · Clarity · Finish`)
+  - **Find My Roast** transparency dashboard with live SVG Bean-Temp & RoR curve, First Crack marker, Q-Score, Agtron, and QC notes
+  - **Live Floor & Hourly Crowd Curve** (8 AM–9 PM SBR occupancy bars, roast/oven countdowns, and tilted front-desk note)
+  - **Counter Pickup Bag** drawer with contextual pairing suggestions, 5% GST split, and demo pickup order token generator
 - **6 Live Functional Modules** (via the slide-over **Roastery Desk** drawer or `Ctrl+K` / `Cmd+K`):
   1. Spatial Roastery Walk-Through (4 stops)
   2. Booking & Bean Subscription Engine (with Owner Pricing Mode)

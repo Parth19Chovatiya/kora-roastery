@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { HERO_MEDIA, SIGNATURES, type DrawerTabId } from '../data/signatures.ts';
+import { SIGNATURE_META } from '../data/roasteryData.ts';
+import { HERO_MEDIA, SIGNATURES, type DrawerTabId, type SignatureItem } from '../data/signatures.ts';
 import { useLiveFloor } from '../hooks/useLiveFloor.ts';
 import { CommandPalette } from './CommandPalette.tsx';
 import { PetalsCanvas } from './PetalsCanvas.tsx';
+import { PickupBagDrawer, type BagLineItem } from './PickupBagDrawer.tsx';
 import { RoasteryDrawer } from './RoasteryDrawer.tsx';
+import { RoasteryLabSection } from './RoasteryLabSection.tsx';
 
 const WORDMARK = 'KORA';
 const SWEEP_MS = 900;
@@ -39,6 +42,8 @@ export function ChaverseExperience() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTabId>('studio');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false);
+  const [bagItems, setBagItems] = useState<BagLineItem[]>([]);
 
   // Refs for DOM-level WAAPI choreography (exact Chaverse feel, zero React re-renders per frame)
   const introRef = useRef<HTMLDivElement | null>(null);
@@ -74,8 +79,42 @@ export function ChaverseExperience() {
   });
 
   useEffect(() => {
-    stateRef.current.modalOpen = drawerOpen || paletteOpen;
-  }, [drawerOpen, paletteOpen]);
+    stateRef.current.modalOpen = drawerOpen || paletteOpen || bagOpen;
+  }, [drawerOpen, paletteOpen, bagOpen]);
+
+  const addToBag = useCallback((item: SignatureItem, variant?: string) => {
+    const chosenVariant = variant ?? SIGNATURE_META[item.id]?.variants[0] ?? 'Standard';
+    const lineId = `${item.id}::${chosenVariant}`;
+    setBagItems((prev) => {
+      const existing = prev.find((l) => l.id === lineId);
+      if (existing) {
+        return prev.map((l) => (l.id === lineId ? { ...l, qty: l.qty + 1 } : l));
+      }
+      return [
+        ...prev,
+        {
+          id: lineId,
+          itemId: item.id,
+          title: item.shortTitle,
+          variant: chosenVariant,
+          unitPriceInr: item.priceInr,
+          qty: 1,
+          imageUrl: item.itemUrl,
+        },
+      ];
+    });
+    setBagOpen(true);
+  }, []);
+
+  const updateBagQty = useCallback((lineId: string, delta: number) => {
+    setBagItems((prev) =>
+      prev
+        .map((line) => (line.id === lineId ? { ...line, qty: line.qty + delta } : line))
+        .filter((line) => line.qty > 0)
+    );
+  }, []);
+
+  const bagCount = bagItems.reduce((sum, l) => sum + l.qty, 0);
 
   const moveThumbLine = useCallback((idx: number) => {
     const tl = tlRef.current;
@@ -472,11 +511,9 @@ export function ChaverseExperience() {
     };
   }, [reveal]);
 
-  // Menu IntersectionObserver reveal
+  // Reveal Observer for #lab and #menu .rv elements
   useEffect(() => {
-    const menu = menuRef.current;
-    if (!menu) return;
-    const nodes = menu.querySelectorAll('.rv');
+    const nodes = document.querySelectorAll('.rv');
     if (prefersReducedMotion()) {
       nodes.forEach((n) => n.classList.add('in'));
       return;
@@ -492,7 +529,7 @@ export function ChaverseExperience() {
           }
         });
       },
-      { threshold: 0.16 }
+      { threshold: 0.12 }
     );
     nodes.forEach((n, idx) => {
       (n as HTMLElement).dataset.rvIdx = String(idx);
@@ -579,6 +616,7 @@ export function ChaverseExperience() {
       st.wheelHistory = [...st.wheelHistory.slice(-7), a];
 
       const slider = sliderRef.current;
+      const labEl = document.querySelector<HTMLElement>('#lab');
       const menu = menuRef.current;
       const top = slider ? slider.getBoundingClientRect().top : 0;
 
@@ -607,7 +645,7 @@ export function ChaverseExperience() {
       e.preventDefault();
       if (!isImpulse && !isSustained) return;
       if (d > 0 && st.idx === SIGNATURES.length - 1) {
-        if (isImpulse && menu) animScroll(menu.offsetTop, 1100);
+        if (isImpulse && (labEl || menu)) animScroll((labEl ?? menu)!.offsetTop, 1050);
       } else if (d < 0 && st.idx === 0) {
         if (isImpulse) backToHero();
       } else {
@@ -775,16 +813,25 @@ export function ChaverseExperience() {
                       <div className="k-side">
                         <p>{item.description}</p>
                         <div className="k-price">₹{item.priceInr}</div>
-                        <button
-                          type="button"
-                          className="k-btn"
-                          onClick={() => openDrawerTab(item.ctaTab)}
-                        >
-                          <span>{item.ctaLabel}</span>
-                          <svg width="7" height="8" viewBox="0 0 7 8" aria-hidden="true">
-                            <path d="M0 0L7 4L0 8Z" fill="currentColor" />
-                          </svg>
-                        </button>
+                        <div className="k-side-btns">
+                          <button
+                            type="button"
+                            className="k-btn"
+                            onClick={() => openDrawerTab(item.ctaTab)}
+                          >
+                            <span>{item.ctaLabel}</span>
+                            <svg width="7" height="8" viewBox="0 0 7 8" aria-hidden="true">
+                              <path d="M0 0L7 4L0 8Z" fill="currentColor" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            className="k-btn k-btn-ghost"
+                            onClick={() => addToBag(item)}
+                          >
+                            <span>+ BAG</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -804,6 +851,7 @@ export function ChaverseExperience() {
 
             <div className="k-links">
               <button type="button" onClick={backToHero}>HOME</button>
+              <a href="#lab" className="hide-sm">LAB</a>
               <a href="#menu" className="hide-sm">MENU</a>
               <button type="button" onClick={() => openDrawerTab('bookings')}>RESERVE</button>
               <button type="button" onClick={() => openDrawerTab('studio')}>DESK</button>
@@ -820,6 +868,14 @@ export function ChaverseExperience() {
                 <span style={{ textTransform: 'uppercase' }}>
                   {floor.occupancy} · {floor.seatedGuests}/{floor.maxCapacity}
                 </span>
+              </button>
+              <button
+                type="button"
+                className="k-live-pill"
+                onClick={() => setBagOpen(true)}
+                title="Open Counter Pickup Bag"
+              >
+                BAG ({bagCount})
               </button>
               <button
                 type="button"
@@ -893,8 +949,16 @@ export function ChaverseExperience() {
         </section>
       </div>
 
-      {/* 4. Editorial Menu Section */}
+      {/* 4. Discovery Lab: Flavor Matchmaker, Roast Curve & Live Crowd */}
+      <RoasteryLabSection
+        onJumpToSlide={handleSelectSlideFromExternal}
+        onAddToBag={addToBag}
+        onOpenDrawer={openDrawerTab}
+      />
+
+      {/* 5. Editorial Menu Section */}
       <section id="menu" className="k-menu" ref={menuRef}>
+        <div className="k-grain" aria-hidden="true" />
         <div
           className="k-corner l"
           style={{ backgroundImage: `url(${HERO_MEDIA.branchCornerUrl})` }}
@@ -937,13 +1001,22 @@ export function ChaverseExperience() {
                 <br />
                 {item.menuLine2}
               </p>
-              <button
-                type="button"
-                className="k-card-action"
-                onClick={() => openDrawerTab(item.ctaTab)}
-              >
-                ₹{item.priceInr} · {item.ctaLabel}
-              </button>
+              <div className="k-card-actions-row">
+                <button
+                  type="button"
+                  className="k-card-action"
+                  onClick={() => addToBag(item)}
+                >
+                  ₹{item.priceInr} · + ADD TO BAG
+                </button>
+                <button
+                  type="button"
+                  className="k-card-action subtle"
+                  onClick={() => openDrawerTab(item.ctaTab)}
+                >
+                  {item.ctaLabel}
+                </button>
+              </div>
             </article>
           ))}
         </div>
@@ -960,6 +1033,15 @@ export function ChaverseExperience() {
           </div>
         </footer>
       </section>
+
+      <PickupBagDrawer
+        open={bagOpen}
+        items={bagItems}
+        onClose={() => setBagOpen(false)}
+        onUpdateQty={updateBagQty}
+        onAddSuggested={(item) => addToBag(item)}
+        onClear={() => setBagItems([])}
+      />
 
       <RoasteryDrawer
         open={drawerOpen}

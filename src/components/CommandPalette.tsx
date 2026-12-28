@@ -51,6 +51,15 @@ export function CommandPalette({
       },
     })),
     {
+      id: 'nav-lab',
+      group: 'Navigate',
+      label: 'Jump to Matchmaker, Roast Curve & Live Crowd',
+      run: () => {
+        document.querySelector('#lab')?.scrollIntoView({ behavior: 'smooth' });
+        onClose();
+      },
+    },
+    {
       id: 'nav-menu',
       group: 'Navigate',
       label: 'Jump to Menu (Six Pours, Six Rituals)',
