@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kora-roastery",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "TENANT_SLUG": "kora-roastery-sbr",
+    "DEMO_MODE": "true"
+  }
+}
