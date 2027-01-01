@@ -1063,6 +1063,564 @@ a {
   border-bottom-color: rgba(110, 90, 82, 0.35);
 }
 
+/* -------------------------------------------------------------------------- */
+/* Gujarati Accents & Dietary Indicators                                      */
+/* -------------------------------------------------------------------------- */
+
+.k-gu,
+.k-gu-sm,
+.k-gu-hero {
+  font-family: 'Noto Serif Gujarati', var(--serif);
+  letter-spacing: 0.04em;
+}
+
+.k-gu-hero {
+  font-size: 1.15em;
+  color: var(--gold);
+}
+
+.k-gu-sm {
+  font-size: 13px;
+  color: var(--gold-m);
+}
+
+.k-card-diet {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--muted-l);
+}
+
+.k-veg-dot {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #2e7d47;
+  display: inline-block;
+  position: relative;
+}
+
+.k-veg-dot::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 50%;
+  background: #2e7d47;
+}
+
+.k-veg-dot.eggless {
+  border-color: #2f7d47;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Indian Single-Estate Origins & Weekend Calendar (#origins)                 */
+/* -------------------------------------------------------------------------- */
+
+.k-origins {
+  position: relative;
+  background: #22130f;
+  color: var(--cream);
+  padding: calc(var(--u) * 7) 8.6% calc(var(--u) * 6.5);
+  overflow: hidden;
+}
+
+.k-origins .k-meyebrow {
+  color: rgba(247, 242, 233, 0.72);
+}
+
+.k-origins-head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr calc(var(--u) * 26);
+  gap: calc(var(--u) * 4);
+  align-items: end;
+}
+
+.k-origins-head h2 {
+  margin-top: calc(var(--u) * 2);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(var(--u) * 5.2);
+  line-height: 1.03;
+  letter-spacing: 0.02em;
+  color: var(--cream);
+}
+
+.k-origins-head h2 em {
+  display: block;
+  font-style: normal;
+  color: var(--gold);
+}
+
+.k-origins-head p {
+  font-size: max(13px, calc(var(--u) * 1.04));
+  line-height: 1.72;
+  color: var(--muted-d);
+}
+
+.k-origin-tabs {
+  position: relative;
+  z-index: 1;
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.k-origin-tab {
+  text-align: left;
+  padding: 14px 16px;
+  border: 1px solid rgba(224, 184, 96, 0.28);
+  background: rgba(255, 248, 236, 0.03);
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.k-origin-tab strong {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.k-origin-tab span {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--muted-d);
+}
+
+.k-origin-tab.on {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.k-origin-tab.on span {
+  color: rgba(42, 18, 16, 0.78);
+}
+
+.k-origin-card {
+  position: relative;
+  z-index: 1;
+  margin-top: 16px;
+  border: 1px solid rgba(224, 184, 96, 0.28);
+  background: rgba(255, 248, 236, 0.04);
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.k-origins .k-card-kicker {
+  color: var(--gold);
+}
+
+.k-origin-main h3 {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  margin-top: 4px;
+}
+
+.k-origin-cup {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 19px;
+  color: var(--gold);
+  margin-top: 6px;
+}
+
+.k-origin-story {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted-d);
+  margin-top: 12px;
+}
+
+.k-origins .k-action {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.k-origins .k-action.ghost {
+  background: transparent;
+  color: var(--cream);
+  border-color: rgba(247, 242, 233, 0.42);
+}
+
+.k-origin-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.k-origin-specs div {
+  border-left: 1px solid rgba(224, 184, 96, 0.35);
+  padding-left: 12px;
+}
+
+.k-origin-specs dt {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: rgba(247, 242, 233, 0.6);
+  text-transform: uppercase;
+}
+
+.k-origin-specs dd {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--cream);
+}
+
+.k-events-wrap {
+  position: relative;
+  z-index: 1;
+  margin-top: 48px;
+}
+
+.k-events-head h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 32px;
+  margin-top: 4px;
+}
+
+.k-events-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.k-event-card {
+  border: 1px solid rgba(224, 184, 96, 0.24);
+  background: rgba(255, 248, 236, 0.03);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.k-event-when {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.k-event-card h4 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.k-event-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted-d);
+  flex: 1;
+}
+
+.k-event-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: rgba(247, 242, 233, 0.72);
+  border-top: 1px solid rgba(224, 184, 96, 0.18);
+  padding-top: 10px;
+}
+
+.k-event-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.k-origins .k-chip {
+  color: var(--cream);
+  border-color: rgba(224, 184, 96, 0.48);
+}
+
+.k-origins .k-chip.on {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Visit, House Specials, Guest Notes & Trust Policies (#visit)               */
+/* -------------------------------------------------------------------------- */
+
+.k-visit {
+  position: relative;
+  background: #ead8c6;
+  color: var(--ink);
+  padding: calc(var(--u) * 6.5) 8.6% calc(var(--u) * 4);
+  overflow: hidden;
+  border-top: 1px solid rgba(42, 18, 16, 0.12);
+}
+
+.k-specials-wrap,
+.k-notes-wrap,
+.k-visit-grid,
+.k-global-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.k-specials-wrap h2 {
+  margin-top: calc(var(--u) * 1.6);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(var(--u) * 4.8);
+  line-height: 1.03;
+}
+
+.k-specials-wrap h2 em {
+  display: block;
+  font-style: normal;
+  color: var(--gold-m);
+}
+
+.k-specials-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.k-special-card {
+  background: #fbf4ec;
+  border: 1px solid rgba(42, 18, 16, 0.14);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.k-special-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.k-special-card h3 {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.k-special-card strong {
+  font-family: var(--serif);
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.k-special-card p {
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: var(--muted-l);
+  flex: 1;
+}
+
+.k-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.k-diet-pill {
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  padding: 3px 7px;
+  border: 1px solid rgba(46, 125, 71, 0.4);
+  color: #256439;
+  background: rgba(46, 125, 71, 0.06);
+}
+
+.k-notes-wrap {
+  margin-top: 44px;
+}
+
+.k-notes-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.k-quote-card {
+  background: #f8eee3;
+  border-left: 2px solid var(--gold-m);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.k-quote-card p {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.k-quote-card footer {
+  display: flex;
+  flex-direction: column;
+  font-size: 11.5px;
+  color: var(--muted-l);
+}
+
+.k-quote-card footer strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.k-visit-grid {
+  margin-top: 44px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.k-visit-card {
+  background: #fbf4ec;
+  border: 1px solid rgba(42, 18, 16, 0.14);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.k-visit-card h3 {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.k-open-pill {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.k-open-pill.open {
+  background: rgba(46, 125, 71, 0.12);
+  color: #215e35;
+  border: 1px solid rgba(46, 125, 71, 0.35);
+}
+
+.k-open-pill.closed {
+  background: rgba(122, 28, 26, 0.1);
+  color: var(--red);
+  border: 1px solid rgba(122, 28, 26, 0.3);
+}
+
+.k-addr {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted-l);
+}
+
+.k-amenities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border-top: 1px solid rgba(42, 18, 16, 0.12);
+  border-bottom: 1px solid rgba(42, 18, 16, 0.12);
+  padding: 12px 0;
+}
+
+.k-amenities dt {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--gold-m);
+  text-transform: uppercase;
+}
+
+.k-amenities dd {
+  font-size: 12.5px;
+  margin-top: 2px;
+  color: var(--ink);
+}
+
+.k-policy-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.k-policy-item {
+  border-top: 1px solid rgba(42, 18, 16, 0.12);
+}
+
+.k-policy-item:last-child {
+  border-bottom: 1px solid rgba(42, 18, 16, 0.12);
+}
+
+.k-policy-btn {
+  width: 100%;
+  padding: 12px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.k-policy-body {
+  padding-bottom: 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted-l);
+}
+
+.k-security-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted-l);
+}
+
+.k-security-links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.k-global-footer {
+  margin-top: 42px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(42, 18, 16, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted-l);
+}
+
 /* Vertical gold pinstripe borders */
 .k-stripes {
   position: absolute;
@@ -1921,6 +2479,31 @@ a {
 
   .k-bar-col small {
     font-size: 8px;
+  }
+
+  .k-origins,
+  .k-visit {
+    padding: 48px 5% 40px;
+  }
+
+  .k-origins-head,
+  .k-origin-card,
+  .k-visit-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .k-origins-head h2,
+  .k-specials-wrap h2 {
+    font-size: 34px;
+  }
+
+  .k-origin-tabs,
+  .k-events-grid,
+  .k-specials-grid,
+  .k-notes-grid,
+  .k-amenities {
+    grid-template-columns: 1fr;
   }
 }
 

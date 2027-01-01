@@ -1,0 +1,5 @@
+Contact: mailto:security@kora-roastery-demo.invalid
+Expires: 2028-01-01T00:00:00.000Z
+Preferred-Languages: en, gu, hi
+Policy: https://kora-roastery.buildd.workers.dev/#visit
+Canonical: https://kora-roastery.buildd.workers.dev/.well-known/security.txt

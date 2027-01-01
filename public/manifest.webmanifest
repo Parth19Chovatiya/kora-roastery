@@ -1,0 +1,33 @@
+{
+  "name": "Kora Roastery & Bakehouse",
+  "short_name": "Kora SBR",
+  "description": "Single-estate Indian specialty coffee roastery, artisanal sourdough bakehouse, and tasting bar on Sindhu Bhavan Road, Ahmedabad.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#140b09",
+  "theme_color": "#7a1c1a",
+  "lang": "en-IN",
+  "categories": ["food", "lifestyle", "shopping"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -13,3 +13,12 @@ createRoot(rootElement).render(
     <App />
   </StrictMode>
 );
+
+// Register installable PWA service worker (production or localhost only)
+if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Silently ignore registration issues in restricted browser contexts.
+    });
+  });
+}

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://kora-roastery.buildd.workers.dev/sitemap.xml

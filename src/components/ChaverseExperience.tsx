@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SIGNATURE_DIETARY } from '../data/indianCafeData.ts';
 import { SIGNATURE_META } from '../data/roasteryData.ts';
 import { HERO_MEDIA, SIGNATURES, type DrawerTabId, type SignatureItem } from '../data/signatures.ts';
 import { useLiveFloor } from '../hooks/useLiveFloor.ts';
 import { CommandPalette } from './CommandPalette.tsx';
+import { IndianHeritageSection } from './IndianHeritageSection.tsx';
 import { PetalsCanvas } from './PetalsCanvas.tsx';
 import { PickupBagDrawer, type BagLineItem } from './PickupBagDrawer.tsx';
 import { RoasteryDrawer } from './RoasteryDrawer.tsx';
 import { RoasteryLabSection } from './RoasteryLabSection.tsx';
+import { VisitAndTrustSection } from './VisitAndTrustSection.tsx';
 
 const WORDMARK = 'KORA';
 const SWEEP_MS = 900;
@@ -742,7 +745,7 @@ export function ChaverseExperience() {
               ))}
             </h1>
             <p className="k-tagline" ref={taglineRef}>
-              ROASTED SLOW, BAKED DAILY · AHMEDABAD
+              <span className="k-gu-hero">સ્વાગત</span> · INDIAN SINGLE-ESTATE COFFEE &amp; BAKEHOUSE · AHMEDABAD
             </p>
             <span className="k-hero-cta">SCROLL OR TAP TO ENTER</span>
           </div>
@@ -852,7 +855,9 @@ export function ChaverseExperience() {
             <div className="k-links">
               <button type="button" onClick={backToHero}>HOME</button>
               <a href="#lab" className="hide-sm">LAB</a>
+              <a href="#origins" className="hide-sm">ORIGINS</a>
               <a href="#menu" className="hide-sm">MENU</a>
+              <a href="#visit" className="hide-sm">VISIT</a>
               <button type="button" onClick={() => openDrawerTab('bookings')}>RESERVE</button>
               <button type="button" onClick={() => openDrawerTab('studio')}>DESK</button>
             </div>
@@ -956,7 +961,13 @@ export function ChaverseExperience() {
         onOpenDrawer={openDrawerTab}
       />
 
-      {/* 5. Editorial Menu Section */}
+      {/* 5. Indian Single-Estate Origins & Weekend Courtyard Calendar */}
+      <IndianHeritageSection
+        onJumpToSlide={handleSelectSlideFromExternal}
+        onOpenDrawer={openDrawerTab}
+      />
+
+      {/* 6. Editorial Menu Section */}
       <section id="menu" className="k-menu" ref={menuRef}>
         <div className="k-grain" aria-hidden="true" />
         <div
@@ -990,49 +1001,50 @@ export function ChaverseExperience() {
         </div>
 
         <div className="k-cards">
-          {SIGNATURES.map((item) => (
-            <article className="k-card rv" key={item.id}>
-              <div className="k-cimg">
-                <img src={item.itemUrl} alt={item.title} />
-              </div>
-              <h3>{item.shortTitle}</h3>
-              <p>
-                {item.menuLine1}
-                <br />
-                {item.menuLine2}
-              </p>
-              <div className="k-card-actions-row">
-                <button
-                  type="button"
-                  className="k-card-action"
-                  onClick={() => addToBag(item)}
-                >
-                  ₹{item.priceInr} · + ADD TO BAG
-                </button>
-                <button
-                  type="button"
-                  className="k-card-action subtle"
-                  onClick={() => openDrawerTab(item.ctaTab)}
-                >
-                  {item.ctaLabel}
-                </button>
-              </div>
-            </article>
-          ))}
+          {SIGNATURES.map((item) => {
+            const diet = SIGNATURE_DIETARY[item.id];
+            return (
+              <article className="k-card rv" key={item.id}>
+                <div className="k-cimg">
+                  <img src={item.itemUrl} alt={item.title} />
+                </div>
+                {diet ? (
+                  <div className="k-card-diet">
+                    <span className={`k-veg-dot ${diet.eggless ? 'eggless' : 'vegan'}`} aria-hidden="true" />
+                    <span>{diet.badge}</span>
+                    {diet.jainFriendly ? <span>· JAIN OK</span> : null}
+                  </div>
+                ) : null}
+                <h3>{item.shortTitle}</h3>
+                <p>
+                  {item.menuLine1}
+                  <br />
+                  {item.menuLine2}
+                </p>
+                <div className="k-card-actions-row">
+                  <button
+                    type="button"
+                    className="k-card-action"
+                    onClick={() => addToBag(item)}
+                  >
+                    ₹{item.priceInr} · + ADD TO BAG
+                  </button>
+                  <button
+                    type="button"
+                    className="k-card-action subtle"
+                    onClick={() => openDrawerTab(item.ctaTab)}
+                  >
+                    {item.ctaLabel}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
-
-        <footer className="k-menu-footer">
-          <div>KORA ROASTERY &amp; BAKEHOUSE · Sindhu Bhavan Road, Ahmedabad</div>
-          <div className="k-footer-links">
-            <button type="button" onClick={() => openDrawerTab('walkthrough')}>Walk-Through</button>
-            <button type="button" onClick={() => openDrawerTab('bookings')}>Book &amp; Subscribe</button>
-            <button type="button" onClick={() => openDrawerTab('studio')}>Brew Studio</button>
-            <button type="button" onClick={() => openDrawerTab('member-pass')}>QR Bean Pass</button>
-            <button type="button" onClick={() => openDrawerTab('wholesale')}>Wholesale GST</button>
-            <button type="button" onClick={() => openDrawerTab('live-floor')}>Live Floor</button>
-          </div>
-        </footer>
       </section>
+
+      {/* 7. Indian House Specials, Guest Notes, Visit SBR & Trust/Policies */}
+      <VisitAndTrustSection onOpenDrawer={openDrawerTab} />
 
       <PickupBagDrawer
         open={bagOpen}

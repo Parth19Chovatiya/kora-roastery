@@ -10,6 +10,15 @@ Editorial single-page café experience and local-demo operations suite for **Kor
   - **Find My Roast** transparency dashboard with live SVG Bean-Temp & RoR curve, First Crack marker, Q-Score, Agtron, and QC notes
   - **Live Floor & Hourly Crowd Curve** (8 AM–9 PM SBR occupancy bars, roast/oven countdowns, and tilted front-desk note)
   - **Counter Pickup Bag** drawer with contextual pairing suggestions, 5% GST split, and demo pickup order token generator
+- **Indian Specialty Café Identity (`#origins`, `#menu`, `#visit`):**
+  - **Single-Estate Indian Origin Trail** (Chikmagalur, Araku Valley, Kodagu/Coorg, Nilgiris) with elevation, harvest window, shade canopy & farmer co-op notes
+  - **Weekend Courtyard Calendar** with local-storage RSVP toggle (Brass Filter Kaapi Lab, SBR Morning Run, Sourdough Scoring & Acoustic Set)
+  - **House Specials & Dietary Badges** (`100% VEG`, `EGGLESS`, `VEGAN`, `JAIN OK`) including Brass Filter Kaapi, Kolhapuri Jaggery Cold Brew, Cardamom Chai Affogato & Sourdough Bun Maska, paired with subtle Gujarati welcome accents (`સ્વાગત`)
+  - **Visit Sindhu Bhavan Road Hub** with live IST Open/Closed indicator, UPI/RuPay/parking/Wi-Fi details, directions, 1-tap copy address, guest notes & collapsible FSSAI/Allergen/Privacy/Security policies
+- **Production Security, SEO & PWA:**
+  - Cloudflare Worker edge headers: strict `Content-Security-Policy`, `HSTS` (`preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`/`CORP`, method guards (`GET`/`HEAD`), immutable asset caching & `/.well-known/security.txt`
+  - Full SEO: canonical URL, `en_IN` Open Graph + custom `1200×630` `og-cover.jpg`, Twitter Card, `IN-GJ` geo tags, `robots.txt`, `sitemap.xml` & `Schema.org/CafeOrCoffeeShop` JSON-LD
+  - Installable PWA: `manifest.webmanifest`, generated PNG icons (`192`, `512`, `maskable-512`, `180` apple-touch-icon), `sw.js` offline cache & native Install App prompt
 - **6 Live Functional Modules** (via the slide-over **Roastery Desk** drawer or `Ctrl+K` / `Cmd+K`):
   1. Spatial Roastery Walk-Through (4 stops)
   2. Booking & Bean Subscription Engine (with Owner Pricing Mode)

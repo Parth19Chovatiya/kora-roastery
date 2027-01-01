@@ -60,11 +60,29 @@ export function CommandPalette({
       },
     },
     {
+      id: 'nav-origins',
+      group: 'Navigate',
+      label: 'Jump to Indian Coffee Origins & Weekend Events',
+      run: () => {
+        document.querySelector('#origins')?.scrollIntoView({ behavior: 'smooth' });
+        onClose();
+      },
+    },
+    {
       id: 'nav-menu',
       group: 'Navigate',
       label: 'Jump to Menu (Six Pours, Six Rituals)',
       run: () => {
         onJumpMenu();
+        onClose();
+      },
+    },
+    {
+      id: 'nav-visit',
+      group: 'Navigate',
+      label: 'Jump to House Specials, Visit SBR & Policies',
+      run: () => {
+        document.querySelector('#visit')?.scrollIntoView({ behavior: 'smooth' });
         onClose();
       },
     },

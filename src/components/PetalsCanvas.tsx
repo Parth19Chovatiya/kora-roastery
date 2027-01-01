@@ -109,8 +109,8 @@ export function PetalsCanvas({
           ctx.closePath();
 
           const grad = ctx.createLinearGradient(-s, -s * 0.5, s, s * 0.5);
-          grad.addColorStop(0, 'rgba(250, 224, 214, 0.92)');
-          grad.addColorStop(1, 'rgba(232, 178, 168, 0.85)');
+          grad.addColorStop(0, 'rgba(247, 232, 198, 0.90)'); // warm mogra ivory
+          grad.addColorStop(1, 'rgba(218, 174, 92, 0.82)');  // roasted antique gold
           ctx.fillStyle = grad;
           ctx.fill();
           ctx.restore();
