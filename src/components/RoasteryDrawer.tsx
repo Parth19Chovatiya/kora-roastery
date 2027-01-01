@@ -16,6 +16,8 @@ import type {
   WholesaleInquiryStatus,
   WholesaleOrderStatus,
 } from '../types/kora.ts';
+import type { KoraCmsState } from '../lib/cmsStore.ts';
+import { OwnerCmsPanel } from './OwnerCmsPanel.tsx';
 import { QrCanvas } from './QrCanvas.tsx';
 
 const TABS: readonly { id: DrawerTabId; label: string }[] = [
@@ -25,6 +27,7 @@ const TABS: readonly { id: DrawerTabId; label: string }[] = [
   { id: 'member-pass', label: 'QR Pass' },
   { id: 'wholesale', label: 'Wholesale GST' },
   { id: 'live-floor', label: 'Live Floor' },
+  { id: 'owner-cms', label: 'Owner CMS' },
 ];
 
 function WalkthroughPanel() {
@@ -689,11 +692,17 @@ function LiveFloorPanel() {
 export function RoasteryDrawer({
   open,
   activeTab,
+  cms,
+  onUpdateCms,
+  onResetCms,
   onSelectTab,
   onClose,
 }: {
   open: boolean;
   activeTab: DrawerTabId;
+  cms: KoraCmsState;
+  onUpdateCms: (next: KoraCmsState) => void;
+  onResetCms: () => void;
   onSelectTab: (tab: DrawerTabId) => void;
   onClose: () => void;
 }) {
@@ -749,6 +758,9 @@ export function RoasteryDrawer({
           {activeTab === 'member-pass' ? <MemberPassPanel /> : null}
           {activeTab === 'wholesale' ? <WholesalePanel /> : null}
           {activeTab === 'live-floor' ? <LiveFloorPanel /> : null}
+          {activeTab === 'owner-cms' ? (
+            <OwnerCmsPanel cms={cms} onUpdateCms={onUpdateCms} onResetCms={onResetCms} />
+          ) : null}
         </div>
       </aside>
     </div>

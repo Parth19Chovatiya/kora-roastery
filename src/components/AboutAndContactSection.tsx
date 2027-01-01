@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CAFE_INFO } from '../data/indianCafeData.ts';
 import { HERO_MEDIA, type DrawerTabId } from '../data/signatures.ts';
+import { dispatchCafeNotification } from '../lib/notificationAdapter.ts';
 
 interface ContactRecord {
   id: string;
@@ -123,6 +124,11 @@ export function AboutAndContactSection({
     setName('');
     setContact('');
     setMessage('');
+    void dispatchCafeNotification(
+      'contact-message',
+      `${record.refCode} · ${record.topic} from ${record.name}`,
+      { contact: record.contact }
+    );
   };
 
   return (

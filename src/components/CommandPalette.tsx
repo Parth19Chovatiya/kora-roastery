@@ -158,6 +158,15 @@ export function CommandPalette({
         onClose();
       },
     },
+    {
+      id: 'mod-cms',
+      group: 'Roastery Desk',
+      label: 'Owner CMS (Sold-Out, Live Prices, Orders & Backups)',
+      run: () => {
+        onOpenDrawer('owner-cms');
+        onClose();
+      },
+    },
   ];
 
   const q = query.trim().toLowerCase();

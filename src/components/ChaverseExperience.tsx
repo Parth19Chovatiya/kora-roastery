@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIGNATURE_DIETARY } from '../data/indianCafeData.ts';
 import { SIGNATURE_META } from '../data/roasteryData.ts';
 import { HERO_MEDIA, SIGNATURES, type DrawerTabId, type SignatureItem } from '../data/signatures.ts';
 import { useLiveFloor } from '../hooks/useLiveFloor.ts';
+import {
+  applyCmsToSignatures,
+  DEFAULT_CMS_STATE,
+  loadCmsState,
+  saveCmsState,
+  type KoraCmsState,
+  type PickupOrderRecord,
+} from '../lib/cmsStore.ts';
 import { CommandPalette } from './CommandPalette.tsx';
 import { AboutAndContactSection } from './AboutAndContactSection.tsx';
 import { IndianHeritageSection } from './IndianHeritageSection.tsx';
@@ -48,6 +56,28 @@ export function ChaverseExperience() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [bagItems, setBagItems] = useState<BagLineItem[]>([]);
+  const [cms, setCms] = useState<KoraCmsState>(() => loadCmsState());
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+
+  const catalog = useMemo(() => applyCmsToSignatures(cms), [cms]);
+
+  const updateCms = useCallback((next: KoraCmsState) => {
+    setCms(next);
+    saveCmsState(next);
+  }, []);
+
+  const resetCms = useCallback(() => {
+    setCms(DEFAULT_CMS_STATE);
+    saveCmsState(DEFAULT_CMS_STATE);
+  }, []);
+
+  const handleOrderComplete = useCallback((order: PickupOrderRecord) => {
+    setCms((prev) => {
+      const next = { ...prev, orders: [order, ...prev.orders].slice(0, 50) };
+      saveCmsState(next);
+      return next;
+    });
+  }, []);
 
   // Refs for DOM-level WAAPI choreography (exact Chaverse feel, zero React re-renders per frame)
   const introRef = useRef<HTMLDivElement | null>(null);
@@ -86,29 +116,35 @@ export function ChaverseExperience() {
     stateRef.current.modalOpen = drawerOpen || paletteOpen || bagOpen;
   }, [drawerOpen, paletteOpen, bagOpen]);
 
-  const addToBag = useCallback((item: SignatureItem, variant?: string) => {
-    const chosenVariant = variant ?? SIGNATURE_META[item.id]?.variants[0] ?? 'Standard';
-    const lineId = `${item.id}::${chosenVariant}`;
-    setBagItems((prev) => {
-      const existing = prev.find((l) => l.id === lineId);
-      if (existing) {
-        return prev.map((l) => (l.id === lineId ? { ...l, qty: l.qty + 1 } : l));
-      }
-      return [
-        ...prev,
-        {
-          id: lineId,
-          itemId: item.id,
-          title: item.shortTitle,
-          variant: chosenVariant,
-          unitPriceInr: item.priceInr,
-          qty: 1,
-          imageUrl: item.itemUrl,
-        },
-      ];
-    });
-    setBagOpen(true);
-  }, []);
+  const addToBag = useCallback(
+    (item: SignatureItem, variant?: string) => {
+      const liveItem = catalog.find((c) => c.id === item.id);
+      if (liveItem?.soldOut) return;
+      const livePrice = liveItem?.priceInr ?? item.priceInr;
+      const chosenVariant = variant ?? SIGNATURE_META[item.id]?.variants[0] ?? 'Standard';
+      const lineId = `${item.id}::${chosenVariant}`;
+      setBagItems((prev) => {
+        const existing = prev.find((l) => l.id === lineId);
+        if (existing) {
+          return prev.map((l) => (l.id === lineId ? { ...l, qty: l.qty + 1 } : l));
+        }
+        return [
+          ...prev,
+          {
+            id: lineId,
+            itemId: item.id,
+            title: item.shortTitle,
+            variant: chosenVariant,
+            unitPriceInr: livePrice,
+            qty: 1,
+            imageUrl: item.itemUrl,
+          },
+        ];
+      });
+      setBagOpen(true);
+    },
+    [catalog]
+  );
 
   const updateBagQty = useCallback((lineId: string, delta: number) => {
     setBagItems((prev) =>
@@ -707,7 +743,7 @@ export function ChaverseExperience() {
     }
   };
 
-  const currentItem = SIGNATURES[currentIdx]!;
+  const currentItem = catalog[currentIdx] ?? catalog[0]!;
 
   return (
     <>
@@ -763,7 +799,7 @@ export function ChaverseExperience() {
           aria-label="Signature coffees and bakehouse slider"
         >
           <div className="k-layers">
-            {SIGNATURES.map((item, idx) => (
+            {catalog.map((item, idx) => (
               <div
                 key={item.id}
                 ref={(el) => { layerRefs.current[idx] = el; }}
@@ -816,7 +852,10 @@ export function ChaverseExperience() {
 
                       <div className="k-side">
                         <p>{item.description}</p>
-                        <div className="k-price">₹{item.priceInr}</div>
+                        <div className="k-price">
+                          ₹{item.priceInr}
+                          {item.soldOut ? <span className="k-soldout-pill">SOLD OUT</span> : null}
+                        </div>
                         <div className="k-side-btns">
                           <button
                             type="button"
@@ -831,9 +870,10 @@ export function ChaverseExperience() {
                           <button
                             type="button"
                             className="k-btn k-btn-ghost"
+                            disabled={item.soldOut}
                             onClick={() => addToBag(item)}
                           >
-                            <span>+ BAG</span>
+                            <span>{item.soldOut ? 'SOLD OUT' : '+ BAG'}</span>
                           </button>
                         </div>
                       </div>
@@ -956,6 +996,19 @@ export function ChaverseExperience() {
         </section>
       </div>
 
+      {cms.bannerEnabled && cms.bannerText.trim() && !bannerDismissed ? (
+        <div className="k-top-banner" role="region" aria-label="Roastery announcement">
+          <span>{cms.bannerText}</span>
+          <button
+            type="button"
+            aria-label="Dismiss announcement"
+            onClick={() => setBannerDismissed(true)}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+
       {/* 4. Discovery Lab: Flavor Matchmaker, Roast Curve & Live Crowd */}
       <RoasteryLabSection
         onJumpToSlide={handleSelectSlideFromExternal}
@@ -1003,7 +1056,7 @@ export function ChaverseExperience() {
         </div>
 
         <div className="k-cards">
-          {SIGNATURES.map((item) => {
+          {catalog.map((item) => {
             const diet = SIGNATURE_DIETARY[item.id];
             return (
               <article className="k-card rv" key={item.id}>
@@ -1017,7 +1070,10 @@ export function ChaverseExperience() {
                     {diet.jainFriendly ? <span>· JAIN OK</span> : null}
                   </div>
                 ) : null}
-                <h3>{item.shortTitle}</h3>
+                <h3>
+                  {item.shortTitle}
+                  {item.soldOut ? <span className="k-soldout-pill">SOLD OUT</span> : null}
+                </h3>
                 <p>
                   {item.menuLine1}
                   <br />
@@ -1027,9 +1083,10 @@ export function ChaverseExperience() {
                   <button
                     type="button"
                     className="k-card-action"
+                    disabled={item.soldOut}
                     onClick={() => addToBag(item)}
                   >
-                    ₹{item.priceInr} · + ADD TO BAG
+                    {item.soldOut ? 'SOLD OUT TODAY' : `₹${item.priceInr} · + ADD TO BAG`}
                   </button>
                   <button
                     type="button"
@@ -1054,15 +1111,20 @@ export function ChaverseExperience() {
       <PickupBagDrawer
         open={bagOpen}
         items={bagItems}
+        catalog={catalog}
         onClose={() => setBagOpen(false)}
         onUpdateQty={updateBagQty}
         onAddSuggested={(item) => addToBag(item)}
+        onOrderComplete={handleOrderComplete}
         onClear={() => setBagItems([])}
       />
 
       <RoasteryDrawer
         open={drawerOpen}
         activeTab={drawerTab}
+        cms={cms}
+        onUpdateCms={updateCms}
+        onResetCms={resetCms}
         onSelectTab={setDrawerTab}
         onClose={() => setDrawerOpen(false)}
       />

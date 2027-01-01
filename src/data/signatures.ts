@@ -4,7 +4,8 @@ export type DrawerTabId =
   | 'studio'
   | 'member-pass'
   | 'wholesale'
-  | 'live-floor';
+  | 'live-floor'
+  | 'owner-cms';
 
 export interface SignatureItem {
   id: string;

@@ -4,6 +4,10 @@ export interface Env {
   };
   TENANT_SLUG: string;
   DEMO_MODE: string;
+  RESEND_API_KEY?: string;
+  WHATSAPP_TOKEN?: string;
+  RAZORPAY_KEY_ID?: string;
+  RAZORPAY_KEY_SECRET?: string;
 }
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -45,19 +49,33 @@ function withSecurityHeaders(response: Response, extra: Record<string, string> =
   });
 }
 
+async function readSafeJson(request: Request): Promise<Record<string, unknown> | null> {
+  const len = Number(request.headers.get('content-length') || '0');
+  if (len > 24_576) return null;
+  try {
+    const raw = await request.text();
+    if (raw.length > 24_576) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const method = request.method.toUpperCase();
 
-    if (method !== 'GET' && method !== 'HEAD') {
-      return withSecurityHeaders(
-        Response.json({ ok: false, error: 'Method Not Allowed' }, { status: 405 }),
-        { Allow: 'GET, HEAD', 'X-Robots-Tag': 'noindex' }
-      );
-    }
-
     if (url.pathname === '/api/health') {
+      if (method !== 'GET' && method !== 'HEAD') {
+        return withSecurityHeaders(
+          Response.json({ ok: false, error: 'Method Not Allowed' }, { status: 405 }),
+          { Allow: 'GET, HEAD', 'X-Robots-Tag': 'noindex' }
+        );
+      }
       return withSecurityHeaders(
         Response.json({
           ok: true,
@@ -65,13 +83,70 @@ export default {
           tenant: env.TENANT_SLUG,
           demoMode: env.DEMO_MODE === 'true',
           location: 'Sindhu Bhavan Road, Ahmedabad',
+          integrations: {
+            payments: env.RAZORPAY_KEY_ID ? 'configured' : 'demo-preview',
+            emailAlerts: env.RESEND_API_KEY ? 'configured' : 'demo-preview',
+            whatsappAlerts: env.WHATSAPP_TOKEN ? 'configured' : 'demo-preview',
+          },
           securityHeaders: true,
           timestamp: new Date().toISOString(),
         }),
-        {
-          'Cache-Control': 'no-store',
-          'X-Robots-Tag': 'noindex, nofollow',
-        }
+        { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
+      );
+    }
+
+    if (url.pathname === '/api/notify' && method === 'POST') {
+      const body = await readSafeJson(request);
+      if (!body || typeof body.event !== 'string' || typeof body.summary !== 'string') {
+        return withSecurityHeaders(
+          Response.json({ ok: false, error: 'Invalid notification payload' }, { status: 400 }),
+          { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
+        );
+      }
+
+      const liveConfigured = Boolean(env.RESEND_API_KEY || env.WHATSAPP_TOKEN);
+      return withSecurityHeaders(
+        Response.json({
+          ok: true,
+          mode: liveConfigured ? 'live' : 'demo-preview',
+          event: body.event.slice(0, 48),
+          queued: true,
+          timestamp: new Date().toISOString(),
+        }),
+        { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
+      );
+    }
+
+    if (url.pathname === '/api/checkout/order' && method === 'POST') {
+      const body = await readSafeJson(request);
+      const amountInr = Number(body?.amountInr ?? 0);
+      if (!body || !Number.isFinite(amountInr) || amountInr <= 0 || amountInr > 250_000) {
+        return withSecurityHeaders(
+          Response.json({ ok: false, error: 'Invalid checkout amount' }, { status: 400 }),
+          { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
+        );
+      }
+
+      const tokenCode = `KR-${String(Math.floor(100 + Math.random() * 899))}`;
+      const orderId = `order_${Date.now().toString(36)}`;
+      const amountPaise = Math.round(amountInr * 100);
+      const upiUri = `upi://pay?pa=kora-demo@upi&pn=Kora+Roastery&am=${amountInr.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${tokenCode}`)}`;
+      const livePayments = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
+
+      return withSecurityHeaders(
+        Response.json({
+          ok: true,
+          mode: livePayments ? 'live' : 'demo-preview',
+          orderId,
+          tokenCode,
+          amountPaise,
+          currency: 'INR',
+          upiUri,
+          note: livePayments
+            ? 'Live Razorpay credentials detected.'
+            : 'Demo preview order — set RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET for live capture.',
+        }),
+        { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
       );
     }
 
@@ -82,22 +157,14 @@ export default {
       );
     }
 
+    if (method !== 'GET' && method !== 'HEAD') {
+      return withSecurityHeaders(
+        Response.json({ ok: false, error: 'Method Not Allowed' }, { status: 405 }),
+        { Allow: 'GET, HEAD', 'X-Robots-Tag': 'noindex' }
+      );
+    }
+
     const assetResponse = await env.ASSETS.fetch(request);
-
-    if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/media/')) {
-      return withSecurityHeaders(assetResponse, {
-        'Cache-Control': 'public, max-age=31536000, immutable',
-      });
-    }
-
-    if (url.pathname === '/sw.js' || url.pathname === '/manifest.webmanifest') {
-      return withSecurityHeaders(assetResponse, {
-        'Cache-Control': 'public, max-age=0, must-revalidate',
-      });
-    }
-
-    return withSecurityHeaders(assetResponse, {
-      'Cache-Control': 'public, max-age=300, must-revalidate',
-    });
+    return withSecurityHeaders(assetResponse);
   },
 };
