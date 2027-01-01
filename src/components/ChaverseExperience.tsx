@@ -4,6 +4,7 @@ import { SIGNATURE_META } from '../data/roasteryData.ts';
 import { HERO_MEDIA, SIGNATURES, type DrawerTabId, type SignatureItem } from '../data/signatures.ts';
 import { useLiveFloor } from '../hooks/useLiveFloor.ts';
 import { CommandPalette } from './CommandPalette.tsx';
+import { AboutAndContactSection } from './AboutAndContactSection.tsx';
 import { IndianHeritageSection } from './IndianHeritageSection.tsx';
 import { PetalsCanvas } from './PetalsCanvas.tsx';
 import { PickupBagDrawer, type BagLineItem } from './PickupBagDrawer.tsx';
@@ -854,10 +855,11 @@ export function ChaverseExperience() {
 
             <div className="k-links">
               <button type="button" onClick={backToHero}>HOME</button>
+              <a href="#about" className="hide-sm">ABOUT</a>
               <a href="#lab" className="hide-sm">LAB</a>
               <a href="#origins" className="hide-sm">ORIGINS</a>
               <a href="#menu" className="hide-sm">MENU</a>
-              <a href="#visit" className="hide-sm">VISIT</a>
+              <a href="#contact" className="hide-sm">CONTACT</a>
               <button type="button" onClick={() => openDrawerTab('bookings')}>RESERVE</button>
               <button type="button" onClick={() => openDrawerTab('studio')}>DESK</button>
             </div>
@@ -1043,7 +1045,10 @@ export function ChaverseExperience() {
         </div>
       </section>
 
-      {/* 7. Indian House Specials, Guest Notes, Visit SBR & Trust/Policies */}
+      {/* 7. About & Contact Sections */}
+      <AboutAndContactSection onOpenDrawer={openDrawerTab} />
+
+      {/* 8. Indian House Specials, Guest Notes, Visit SBR & Trust/Policies */}
       <VisitAndTrustSection onOpenDrawer={openDrawerTab} />
 
       <PickupBagDrawer

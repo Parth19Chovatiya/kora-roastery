@@ -78,6 +78,24 @@ export function CommandPalette({
       },
     },
     {
+      id: 'nav-about',
+      group: 'Navigate',
+      label: 'Jump to About Kora (Story & Team)',
+      run: () => {
+        document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' });
+        onClose();
+      },
+    },
+    {
+      id: 'nav-contact',
+      group: 'Navigate',
+      label: 'Jump to Contact Us (Send a Note)',
+      run: () => {
+        document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+        onClose();
+      },
+    },
+    {
       id: 'nav-visit',
       group: 'Navigate',
       label: 'Jump to House Specials, Visit SBR & Policies',
