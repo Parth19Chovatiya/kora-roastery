@@ -4,3 +4,8 @@ dist/
 .env.local
 .wrangler/
 *.log
+promo-videos/.tmp/
+promo-videos/.cache/
+promo-videos/scenes/
+promo-videos/qc/
+promo-videos/*.mp4
